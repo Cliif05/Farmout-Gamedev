@@ -1,11 +1,12 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using System.Collections.Generic;
-using System.ComponentModel;
 
 public class Inventory : MonoBehaviour
 {
     public ItemSO seedItem;
-    public ItemSO AxeItem;
+    //public ItemSO AxeItem;
+
     public GameObject hotbarObj;
     public GameObject inventorySlotParent;
     public GameObject container;
@@ -16,73 +17,127 @@ public class Inventory : MonoBehaviour
 
     private void Awake()
     {
-        inventorySlots.AddRange(inventorySlotParent.GetComponentsInChildren<Slot>());
-        hotBarSlots.AddRange(hotbarObj.GetComponentsInChildren<Slot>());
+        inventorySlots.AddRange(
+        inventorySlotParent.GetComponentsInChildren<Slot>());
+
+        hotBarSlots.AddRange(
+        hotbarObj.GetComponentsInChildren<Slot>());
+
         allSlots.AddRange(inventorySlots);
         allSlots.AddRange(hotBarSlots);
+
+        // Make sure inventory starts closed
+        container.SetActive(false);
+
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.R))
+        if (Keyboard.current == null)
+            return;
+
+        if (Keyboard.current.tabKey.wasPressedThisFrame)
+        {
+            Debug.Log("TAB PRESSED by " + gameObject.name);
+
+            container.SetActive(!container.activeSelf);
+
+            if (container.activeSelf)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+
+                Debug.Log("INVENTORY OPEN");
+            }
+            else
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+
+                Debug.Log("INVENTORY CLOSED");
+            }
+        }
+
+        if (Keyboard.current.rKey.wasPressedThisFrame)
         {
             AddItem(seedItem, 3);
         }
-        else if (Input.GetKeyDown(KeyCode.G))
+
+        /*if (Keyboard.current.gKey.wasPressedThisFrame)
         {
             AddItem(AxeItem, 1);
-        }
+        }*/
+    }
 
-        if (Input.GetKeyDown(KeyCode.Tab))
+    private void ToggleInventory()
+    {
+        bool inventoryIsOpen = !container.activeSelf;
+
+        container.SetActive(inventoryIsOpen);
+
+        if (inventoryIsOpen)
         {
-            container.SetActive(!container.activeInHierarchy);
-            Cursor.lockState = Cursor.lockState == CursorLockMode.Locked ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = !Cursor.visible;
+            // Inventory opened
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else
+        {
+            // Inventory closed
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
         }
     }
 
     public void AddItem(ItemSO itemToAdd, int amount)
     {
         int remaining = amount;
+
+        // First try to add to existing stacks
         foreach (Slot slot in allSlots)
         {
-            if(slot.hasItem() && slot.GetItem() == itemToAdd)
+            if (slot.HasItem() && slot.GetItem() == itemToAdd)
             {
                 int currentAmount = slot.GetAmount();
                 int maxStack = itemToAdd.maxStackSize;
 
-                if(currentAmount <  maxStack)
+                if (currentAmount < maxStack)
                 {
                     int spaceLeft = maxStack - currentAmount;
                     int amountToAdd = Mathf.Min(spaceLeft, remaining);
 
                     slot.SetItem(itemToAdd, currentAmount + amountToAdd);
+
                     remaining -= amountToAdd;
 
                     if (remaining <= 0)
-                    
-                        return;
-                    }
-                }
-            }
-
-            foreach (Slot slot in allSlots)
-            {
-                if(!slot.hasItem())
-                {
-                    int amountToPlace = Mathf.Min(itemToAdd.maxStackSize, remaining);
-                    slot.SetItem(itemToAdd, amountToPlace);
-                    remaining -= amountToPlace;
-
-                    if (remaining <= 0)
                         return;
                 }
             }
+        }
 
-            if(remaining > 0)
+        // Then find empty slots
+        foreach (Slot slot in allSlots)
+        {
+            if (!slot.HasItem())
             {
-                Debug.Log("Inventory is full, could not add " + remaining + " of " + itemToAdd.ItemName);
+                int amountToPlace = Mathf.Min(itemToAdd.maxStackSize,remaining);
+
+                slot.SetItem(itemToAdd, amountToPlace);
+
+                remaining -= amountToPlace;
+
+                if (remaining <= 0)
+                    return;
             }
+        }
+
+        // Inventory was full
+        if (remaining > 0)
+        {
+            Debug.Log("Inventory is full, could not add " + remaining+ " of "+ itemToAdd.ItemName);
+        }
     }
 }

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 
-[CreateAssetMenu(fileName = "itwm", menuName = "NewItem")]
+[CreateAssetMenu(fileName = "new item", menuName = "NewItem")]
 public class ItemSO : ScriptableObject
 {
     public string ItemName;

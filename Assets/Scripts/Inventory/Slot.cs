@@ -83,7 +83,7 @@ public class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         itemAmount = 0;
         UpdateSlot();
     }
-    public bool hasItem()
+    public bool HasItem()
     {
         return heldItem != null;
     }

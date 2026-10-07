@@ -1,14 +1,25 @@
-using System.Collections.Generic;
-using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerInventory : MonoBehaviour
 {
-    public List<string> inventory = new List<string>();
     private Item nearbyItem;
+    private Inventory inventory;
+
+    private void Awake()
+    {
+        inventory = GetComponent<Inventory>();
+
+        if (inventory == null)
+        {
+            Debug.LogError("PlayerInventory: Inventory component not found!");
+        }
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         Item item = other.GetComponent<Item>();
+
         if (item != null)
         {
             nearbyItem = item;
@@ -18,19 +29,49 @@ public class PlayerInventory : MonoBehaviour
     private void OnTriggerExit(Collider other)
     {
         Item item = other.GetComponent<Item>();
+
         if (item != null && item == nearbyItem)
         {
             nearbyItem = null;
         }
     }
+
     private void Update()
     {
         if (nearbyItem != null)
         {
-            inventory.Add(nearbyItem.itemName);
-            Debug.Log("Picked Up: " + nearbyItem.itemName);
-            Destroy(nearbyItem.gameObject);
-            nearbyItem = null;
-        }       
+            if (Keyboard.current.eKey.wasPressedThisFrame)
+            {
+                PickUpItem();
+            }
+        }
+    }
+
+    private void PickUpItem()
+    {
+        if (inventory == null)
+        {
+            return;
+        }
+
+        if (nearbyItem == null)
+        {
+            return;
+        }
+
+        if (nearbyItem.itemData == null)
+        {
+            Debug.LogError("Pickup has no ItemSO assigned: " + nearbyItem.gameObject.name);
+
+            return;
+        }
+
+        inventory.AddItem(nearbyItem.itemData,nearbyItem.amount);
+
+        Debug.Log("Picked Up: " + nearbyItem.itemData.ItemName + " x" + nearbyItem.amount);
+
+        Destroy(nearbyItem.gameObject);
+
+        nearbyItem = null;
     }
 }

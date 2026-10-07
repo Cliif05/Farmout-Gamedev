@@ -2,6 +2,6 @@ using UnityEngine;
 
 public class Item : MonoBehaviour
 {
-    public string itemName = "Item";
-   
+    public ItemSO itemData;
+    public int amount = 1;
 }
