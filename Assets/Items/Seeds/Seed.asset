@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3acf6142899a09642b052600aee7a947, type: 3}
-  m_Name: Seeds
+  m_Name: Seed
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   ItemName: Seeds
-  icon: {fileID: 0}
-  maxStackSize: 0
+  icon: {fileID: 21300000, guid: 68f98e25c0e8bcd48ac5e05b23d2de1b, type: 3}
+  maxStackSize: 10
   itemPrefab: {fileID: 0}
   handItemPrefab: {fileID: 0}

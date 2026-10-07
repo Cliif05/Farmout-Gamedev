@@ -32,7 +32,7 @@ public class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     public void SetItem(ItemSO item, int amount = 1)
     {
         heldItem = item;
-        heldAmount = amount;
+        itemAmount = amount;
 
         UpdateSlot();
 
@@ -40,17 +40,19 @@ public class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void UpdateSlot()
     {
-        if (heldItem != null) {
+        if (heldItem != null)
+        {
             iconImage.enabled = true;
-            iconImage.sprit = heldItem.icon;
+            iconImage.sprite = heldItem.icon;
             amountTxt.text = itemAmount.ToString();
         }
         else
         {
             iconImage.enabled = false;
-            amountTxt.text = '';
+            amountTxt.text = "";
 
         }
+    }
 
         public int AddAmount(int amountToAdd)
         {
