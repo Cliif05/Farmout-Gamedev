@@ -1,16 +1,19 @@
 ﻿using UnityEngine;
+
+
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
 
 namespace StarterAssets
 {
-	[RequireComponent(typeof(CharacterController))]
-#if ENABLE_INPUT_SYSTEM
-	[RequireComponent(typeof(PlayerInput))]
-#endif
+    
+	
 	public class FirstPersonController : MonoBehaviour
 	{
+
+		
+
 		[Header("Player")]
 		[Tooltip("Move speed of the character in m/s")]
 		public float MoveSpeed = 4.0f;
@@ -70,6 +73,7 @@ namespace StarterAssets
 #endif
 		private CharacterController _controller;
 		private StarterAssetsInputs _input;
+		public MonoBehaviour inventory;
 		private GameObject _mainCamera;
 
 		private const float _threshold = 0.01f;
@@ -129,29 +133,45 @@ namespace StarterAssets
 			Grounded = Physics.CheckSphere(spherePosition, GroundedRadius, GroundLayers, QueryTriggerInteraction.Ignore);
 		}
 
+		
+
 		private void CameraRotation()
 		{
-			// if there is an input
-			if (_input.look.sqrMagnitude >= _threshold)
-			{
-				//Don't multiply mouse input by Time.deltaTime
-				float deltaTimeMultiplier = IsCurrentDeviceMouse ? 1.0f : Time.deltaTime;
+		
+		if (inventory != null)
+{
+   		var property = inventory.GetType().GetProperty("IsInventoryOpen");
 
-                
-                _cinemachineTargetPitch -= _input.look.y * RotationSpeed * deltaTimeMultiplier;
-				_rotationVelocity = _input.look.x * RotationSpeed * deltaTimeMultiplier;
-
-				// clamp our pitch rotation
-				_cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, BottomClamp, TopClamp);
-
-				// Update Cinemachine camera target pitch
-				CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, 0.0f, 0.0f);
-                
-
-                // rotate the player left and right
-                transform.Rotate(Vector3.up * _rotationVelocity);
-			}
+		if (property != null &&
+			property.PropertyType == typeof(bool) &&
+			(bool)property.GetValue(inventory))
+		{
+			return;
 		}
+}
+
+		if (_input.look.sqrMagnitude >= _threshold)
+		{
+			float deltaTimeMultiplier =
+				IsCurrentDeviceMouse ? 1.0f : Time.deltaTime;
+
+			_cinemachineTargetPitch -=
+				_input.look.y * RotationSpeed * deltaTimeMultiplier;
+
+			_rotationVelocity =
+				_input.look.x * RotationSpeed * deltaTimeMultiplier;
+
+			_cinemachineTargetPitch = ClampAngle(
+				_cinemachineTargetPitch, BottomClamp, TopClamp);
+
+			CinemachineCameraTarget.transform.localRotation =
+				Quaternion.Euler(_cinemachineTargetPitch, 0.0f, 0.0f);
+
+			transform.Rotate(Vector3.up * _rotationVelocity);
+		}
+	}
+
+
 
 		private void Move()
 		{

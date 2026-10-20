@@ -1,78 +1,77 @@
+
 using UnityEngine;
 using TMPro;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-
-
-public class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class Slot : MonoBehaviour,
+    IPointerEnterHandler,
+    IPointerExitHandler
 {
     public bool hovering;
-    private ItemSO heldItem;
     public int itemAmount;
     public Image iconImage;
     public TextMeshProUGUI amountTxt;
+    public Inventory inventory;
 
-   private void Awake()
+    private ItemSO heldItem;
+
+    private void Awake()
     {
         iconImage = transform.GetChild(0).GetComponent<Image>();
         amountTxt = transform.GetChild(1).GetComponent<TextMeshProUGUI>();
+
+        // Children should not intercept pointer events.
+        iconImage.raycastTarget = false;
+        amountTxt.raycastTarget = false;
+
+        UpdateSlot();
     }
 
-    public ItemSO GetItem()
-    {
-        return heldItem;
-    }
+    public ItemSO GetItem() => heldItem;
 
-    public int GetAmount()
-    {
-        return itemAmount;
-    }
+    public int GetAmount() => itemAmount;
 
     public void SetItem(ItemSO item, int amount = 1)
     {
         heldItem = item;
-        itemAmount = amount;
-
+        itemAmount = item != null ? amount : 0;
         UpdateSlot();
-
     }
 
     public void UpdateSlot()
     {
-        if (heldItem != null)
-        {
-            iconImage.enabled = true;
-            iconImage.sprite = heldItem.icon;
-            amountTxt.text = itemAmount.ToString();
-        }
-        else
-        {
-            iconImage.enabled = false;
-            amountTxt.text = "";
+        bool hasItem = heldItem != null && itemAmount > 0;
 
+        if (!hasItem)
+        {
+            heldItem = null;
+            itemAmount = 0;
         }
+
+        iconImage.enabled = hasItem;
+        iconImage.sprite = hasItem ? heldItem.icon : null;
+
+        amountTxt.text = hasItem && itemAmount > 1
+            ? itemAmount.ToString()
+            : "";
     }
 
-        public int AddAmount(int amountToAdd)
-        {
-
+    public int AddAmount(int amountToAdd)
+    {
         itemAmount += amountToAdd;
         UpdateSlot();
         return itemAmount;
-        }
+    }
 
     public int RemoveAmount(int amountToRemove)
     {
         itemAmount -= amountToRemove;
-        if(itemAmount <= 0)
-        {
+
+        if (itemAmount <= 0)
             ClearSlot();
-        }
         else
-        {
             UpdateSlot();
-        }
 
         return itemAmount;
     }
@@ -83,19 +82,19 @@ public class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         itemAmount = 0;
         UpdateSlot();
     }
+
     public bool HasItem()
     {
-        return heldItem != null;
+        return heldItem != null && itemAmount > 0;
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        hovering = true;
+    hovering = true;
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         hovering = false;
     }
-
 }
