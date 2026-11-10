@@ -1,0 +1,11 @@
+Model Information:
+* title:	Red Barn
+* source:	https://sketchfab.com/3d-models/red-barn-906b74a1b8d7443eb66545dcc8a1b1c7
+* author:	volvor (https://sketchfab.com/volvor)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Red Barn" (https://sketchfab.com/3d-models/red-barn-906b74a1b8d7443eb66545dcc8a1b1c7) by volvor (https://sketchfab.com/volvor) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

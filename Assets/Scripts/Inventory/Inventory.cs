@@ -9,8 +9,9 @@ public class Inventory : MonoBehaviour
 {
     public Camera worldCamera;
     public ItemSO seedItem;
+    public ItemSO radiationMeter;
 
-  
+
     public PlantingSpot selectedPlantingSpot;
     private PlantingSpot lockedPlantingSpot;
 
@@ -80,6 +81,10 @@ public class Inventory : MonoBehaviour
 
             if (Keyboard.current.rKey.wasPressedThisFrame)
                 AddItem(seedItem, 3);
+
+
+            if (Keyboard.current.fKey.wasPressedThisFrame)
+                AddItem(radiationMeter, 1);
         }
 
         if (container == null || !container.activeSelf)
@@ -112,7 +117,7 @@ public class Inventory : MonoBehaviour
 
         int remaining = amount;
 
-        // Add to matching stacks first.
+        
         foreach (Slot slot in allSlots)
         {
             if (slot == null || !slot.HasItem() ||
@@ -132,7 +137,7 @@ public class Inventory : MonoBehaviour
                 return;
         }
 
-        // Then use empty slots.
+       
         foreach (Slot slot in allSlots)
         {
             if (slot == null || slot.HasItem())
@@ -176,7 +181,7 @@ public class Inventory : MonoBehaviour
     isDragging = true;
     droppedOnSlot = false;
 
-    // Lock the currently selected planter for this drag.
+    
     lockedPlantingSpot = selectedPlantingSpot;
 
     Debug.Log(lockedPlantingSpot != null
@@ -244,7 +249,7 @@ public class Inventory : MonoBehaviour
         ItemSO sourceItem = from.GetItem();
         int sourceAmount = from.GetAmount();
 
-        // Merge matching stacks.
+        
         if (to.HasItem() && to.GetItem() == sourceItem)
         {
             int space = sourceItem.maxStackSize - to.GetAmount();
@@ -259,7 +264,7 @@ public class Inventory : MonoBehaviour
             return;
         }
 
-        // Swap different items.
+        
         if (to.HasItem())
         {
             ItemSO targetItem = to.GetItem();
@@ -270,7 +275,7 @@ public class Inventory : MonoBehaviour
             return;
         }
 
-        // Move into an empty slot.
+        
         to.SetItem(sourceItem, sourceAmount);
         from.ClearSlot();
     }
@@ -317,7 +322,7 @@ public class Inventory : MonoBehaviour
         }
     }
 
-    // Call this from your interaction system when a planter is targeted.
+    
    public void SelectPlantingSpot(PlantingSpot spot)
     {
     selectedPlantingSpot = spot;
@@ -325,10 +330,9 @@ public class Inventory : MonoBehaviour
     if (spot != null)
         Debug.Log("Inventory selected planter: " + spot.name);
     }
-    // Call this when the player is no longer targeting a planter.
+    
    public void ClearSelectedPlantingSpot(PlantingSpot spot)
 {
-    // Keep the selected planter until another planter is selected.
-    // This allows the player to move the mouse to the inventory.
+    
 }
 }
