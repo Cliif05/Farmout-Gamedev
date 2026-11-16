@@ -18,7 +18,7 @@ public class PlanterInteraction : MonoBehaviour
         if (inventory.IsInventoryOpen)
             return;
 
-        // Ray from the centre of the screen.
+        
         Ray ray = playerCamera.ViewportPointToRay(
             new Vector3(0.5f, 0.5f, 0f)
         );
