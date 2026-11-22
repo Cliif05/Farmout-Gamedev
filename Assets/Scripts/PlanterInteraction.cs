@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro;
 
 public class PlanterInteraction : MonoBehaviour
 {
@@ -8,7 +9,19 @@ public class PlanterInteraction : MonoBehaviour
     public Inventory inventory;
     public float interactionDistance = 6f;
 
+    [Header("Radiation UI")]
+    public GameObject radiationPanel;
+    public TMP_Text radiationText;
+    public float messageDuration = 3f;
+
     private PlantingSpot currentSpot;
+    private float messageTimer;
+
+    private void Start()
+    {
+        if (radiationPanel != null)
+            radiationPanel.SetActive(false);
+    }
 
     private void Update()
     {
@@ -18,7 +31,16 @@ public class PlanterInteraction : MonoBehaviour
         if (inventory.IsInventoryOpen)
             return;
 
-        
+        // Automatically hide radiation messages
+        if (radiationPanel != null && radiationPanel.activeSelf)
+        {
+            messageTimer -= Time.deltaTime;
+
+            if (messageTimer <= 0f)
+                radiationPanel.SetActive(false);
+        }
+
+        // Detect planter in the centre of the screen
         Ray ray = playerCamera.ViewportPointToRay(
             new Vector3(0.5f, 0.5f, 0f)
         );
@@ -33,35 +55,54 @@ public class PlanterInteraction : MonoBehaviour
 
         currentSpot = detectedSpot;
 
-        if (currentSpot != null)
-        {
-            if (inventory.selectedPlantingSpot != currentSpot)
-                inventory.SelectPlantingSpot(currentSpot);
+        if (currentSpot == null)
+            return;
 
-            if (Keyboard.current != null &&
-                Keyboard.current.gKey.wasPressedThisFrame)
-            {
-                PlantSeedInCurrentSpot();
-            }
+        if (inventory.selectedPlantingSpot != currentSpot)
+            inventory.SelectPlantingSpot(currentSpot);
+
+        if (Keyboard.current == null)
+            return;
+
+        // T = Test soil
+        if (Keyboard.current.tKey.wasPressedThisFrame)
+            TestCurrentSoil();
+
+        // G = Plant seeds
+        if (Keyboard.current.gKey.wasPressedThisFrame)
+            PlantSeedInCurrentSpot();
+    }
+
+    private void TestCurrentSoil()
+    {
+        if (inventory.radiationMeter == null ||
+            !HasItem(inventory.radiationMeter))
+        {
+            ShowRadiationMessage("You need a Radiation Meter!");
+            return;
         }
+
+        bool infected = currentSpot.ScanSoil();
+
+        if (infected)
+            ShowRadiationMessage("WARNING: RADIATION DETECTED");
+        else
+            ShowRadiationMessage("SAFE");
     }
 
     private void PlantSeedInCurrentSpot()
     {
-        Debug.Log("G pressed. Target: " + currentSpot.name);
-
         if (!currentSpot.IsEmpty)
         {
-            Debug.Log("This planter is already occupied: " +
-                      currentSpot.name);
+            Debug.Log("This planter is already occupied.");
             return;
         }
 
-        Slot seedSlot = FindSeedSlot();
+        Slot seedSlot = FindItemSlot(inventory.seedItem);
 
         if (seedSlot == null)
         {
-            Debug.LogWarning("No seeds found in inventory or hotbar.");
+            Debug.LogWarning("No seeds found in inventory.");
             return;
         }
 
@@ -70,20 +111,27 @@ public class PlanterInteraction : MonoBehaviour
         if (currentSpot.TryPlant(seed))
         {
             seedSlot.RemoveAmount(1);
-
             Debug.Log("PLANTED IN: " + currentSpot.name);
         }
     }
 
-    private Slot FindSeedSlot()
+    private bool HasItem(ItemSO item)
     {
+        return FindItemSlot(item) != null;
+    }
+
+    private Slot FindItemSlot(ItemSO item)
+    {
+        if (item == null)
+            return null;
+
         Slot[] slots = inventory.GetComponentsInChildren<Slot>(true);
 
         foreach (Slot slot in slots)
         {
             if (slot != null &&
                 slot.HasItem() &&
-                slot.GetItem() == inventory.seedItem)
+                slot.GetItem() == item)
             {
                 return slot;
             }
@@ -91,5 +139,17 @@ public class PlanterInteraction : MonoBehaviour
 
         return null;
     }
-}
 
+    private void ShowRadiationMessage(string message)
+    {
+        if (radiationPanel == null || radiationText == null)
+        {
+            Debug.LogWarning("Radiation UI references are missing.");
+            return;
+        }
+
+        radiationText.text = message;
+        radiationPanel.SetActive(true);
+        messageTimer = messageDuration;
+    }
+}

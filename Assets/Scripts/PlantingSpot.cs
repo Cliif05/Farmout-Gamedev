@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class PlantingSpot : MonoBehaviour
@@ -6,12 +7,40 @@ public class PlantingSpot : MonoBehaviour
     public GameObject plantPrefab;
     public ItemSO plantedItem;
 
+    [Header("Radiation Testing")]
+    public bool isInfected = true;
+    public bool hasBeenScanned = false;
+
     public bool IsEmpty => plantedItem == null;
+
+    public bool ScanSoil()
+    {
+        hasBeenScanned = true;
+
+        Debug.Log(
+            gameObject.name + " test result: " +
+            (isInfected ? "INFECTED" : "NOT INFECTED")
+        );
+
+        return isInfected;
+    }
 
     public bool TryPlant(ItemSO item)
     {
         if (item == null || !IsEmpty)
             return false;
+
+        if (!hasBeenScanned)
+        {
+            Debug.Log("Test this soil before planting!");
+            return false;
+        }
+
+        if (isInfected)
+        {
+            Debug.Log("Cannot plant: soil is infected!");
+            return false;
+        }
 
         plantedItem = item;
 

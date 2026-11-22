@@ -184,9 +184,7 @@ public class Inventory : MonoBehaviour
     
     lockedPlantingSpot = selectedPlantingSpot;
 
-    Debug.Log(lockedPlantingSpot != null
-        ? "Drag target locked: " + lockedPlantingSpot.name
-        : "WARNING: No planter selected when drag started.");
+    Debug.Log(lockedPlantingSpot != null ? "Drag target locked: " + lockedPlantingSpot.name : "WARNING: No planter selected when drag started.");
 
     dragIcon.sprite = hovered.GetItem().icon;
     dragIcon.color = new Color(1f, 1f, 1f, 0.7f);
@@ -287,16 +285,13 @@ public class Inventory : MonoBehaviour
 
     if (lockedPlantingSpot == null)
     {
-        Debug.LogWarning(
-            "Planting failed: no planter was selected when dragging started.");
+        Debug.LogWarning("Planting failed: no planter was selected when dragging started.");
         return false;
     }
 
     if (!lockedPlantingSpot.IsEmpty)
     {
-        Debug.LogWarning(
-            "Planting failed: " + lockedPlantingSpot.name +
-            " is already occupied.");
+        Debug.LogWarning("Planting failed: " + lockedPlantingSpot.name + " is already occupied.");
         return false;
     }
 

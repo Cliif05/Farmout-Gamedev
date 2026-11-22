@@ -18,12 +18,26 @@ public class Slot : MonoBehaviour,
 
     private void Awake()
     {
-        iconImage = transform.GetChild(0).GetComponent<Image>();
-        amountTxt = transform.GetChild(1).GetComponent<TextMeshProUGUI>();
+        Transform icon = transform.Find("Icon");
+        Transform amount = transform.Find("AmountTxt");
 
-        // Children should not intercept pointer events.
-        iconImage.raycastTarget = false;
-        amountTxt.raycastTarget = false;
+        if (icon != null)
+            iconImage = icon.GetComponent<Image>();
+
+        if (amount != null)
+            amountTxt = amount.GetComponent<TextMeshProUGUI>();
+
+        if (iconImage == null)
+            Debug.LogError("Missing Icon Image on slot: " + gameObject.name);
+
+        if (amountTxt == null)
+            Debug.LogError("Missing AmountTxt on slot: " + gameObject.name);
+
+        if (iconImage != null)
+            iconImage.raycastTarget = false;
+
+        if (amountTxt != null)
+            amountTxt.raycastTarget = false;
 
         UpdateSlot();
     }
@@ -48,6 +62,9 @@ public class Slot : MonoBehaviour,
             heldItem = null;
             itemAmount = 0;
         }
+
+        if (iconImage == null || amountTxt == null)
+            return;
 
         iconImage.enabled = hasItem;
         iconImage.sprite = hasItem ? heldItem.icon : null;
@@ -90,7 +107,7 @@ public class Slot : MonoBehaviour,
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-    hovering = true;
+        hovering = true;
     }
 
     public void OnPointerExit(PointerEventData eventData)
