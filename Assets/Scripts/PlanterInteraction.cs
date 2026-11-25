@@ -14,8 +14,13 @@ public class PlanterInteraction : MonoBehaviour
     public TMP_Text radiationText;
     public float messageDuration = 3f;
 
+    [Header("Story Dialogue")]
+    public RadiationDiscoveryDialogue discoveryDialogue;
+
+    private bool discoveryDialogueTriggered = false;
     private PlantingSpot currentSpot;
     private float messageTimer;
+    private bool waitingForDiscoveryDialogue = false;
 
     private void Start()
     {
@@ -31,16 +36,23 @@ public class PlanterInteraction : MonoBehaviour
         if (inventory.IsInventoryOpen)
             return;
 
-        // Automatically hide radiation messages
         if (radiationPanel != null && radiationPanel.activeSelf)
         {
             messageTimer -= Time.deltaTime;
 
             if (messageTimer <= 0f)
+{
                 radiationPanel.SetActive(false);
+
+                if (waitingForDiscoveryDialogue)
+                {
+                    waitingForDiscoveryDialogue = false;
+                    discoveryDialogue.StartDiscoveryDialogue();
+                }
+            }
         }
 
-        // Detect planter in the centre of the screen
+       
         Ray ray = playerCamera.ViewportPointToRay(
             new Vector3(0.5f, 0.5f, 0f)
         );
@@ -64,11 +76,11 @@ public class PlanterInteraction : MonoBehaviour
         if (Keyboard.current == null)
             return;
 
-        // T = Test soil
+        
         if (Keyboard.current.tKey.wasPressedThisFrame)
             TestCurrentSoil();
 
-        // G = Plant seeds
+        
         if (Keyboard.current.gKey.wasPressedThisFrame)
             PlantSeedInCurrentSpot();
     }
@@ -85,10 +97,21 @@ public class PlanterInteraction : MonoBehaviour
         bool infected = currentSpot.ScanSoil();
 
         if (infected)
+        {
             ShowRadiationMessage("WARNING: RADIATION DETECTED");
+
+            if (!discoveryDialogueTriggered &&
+                discoveryDialogue != null)
+            {
+                discoveryDialogueTriggered = true;
+                waitingForDiscoveryDialogue = true;
+            }
+        }
         else
+        {
             ShowRadiationMessage("SAFE");
-    }
+        }
+            }
 
     private void PlantSeedInCurrentSpot()
     {

@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using TMPro;
+using UnityEngine.InputSystem;
 
 public class InteractionPrompt : MonoBehaviour
 {
@@ -14,6 +15,7 @@ public class InteractionPrompt : MonoBehaviour
 
     private void Update()
     {
+        
         if (playerCamera == null || interactionText == null)
             return;
 
@@ -29,6 +31,7 @@ public class InteractionPrompt : MonoBehaviour
 
         if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
         {
+            Debug.Log("Looking at: " + hit.collider.gameObject.name);
             PlantingSpot planter =
                 hit.collider.GetComponentInParent<PlantingSpot>();
 
@@ -44,6 +47,22 @@ public class InteractionPrompt : MonoBehaviour
             if (pickup != null)
             {
                 ShowPrompt("E - Pick up");
+                return;
+            }
+
+            EmergencyRadio radio =
+                hit.collider.GetComponentInParent<EmergencyRadio>();
+
+            if (radio != null && !radio.HasPlayed)
+            {
+                ShowPrompt("Y - Play recording");
+
+                if (Keyboard.current != null &&
+                    Keyboard.current.yKey.wasPressedThisFrame)
+                {
+                    radio.Play();
+                }
+
                 return;
             }
         }
