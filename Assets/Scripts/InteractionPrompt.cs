@@ -15,7 +15,6 @@ public class InteractionPrompt : MonoBehaviour
 
     private void Update()
     {
-        
         if (playerCamera == null || interactionText == null)
             return;
 
@@ -31,13 +30,16 @@ public class InteractionPrompt : MonoBehaviour
 
         if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
         {
-            Debug.Log("Looking at: " + hit.collider.gameObject.name);
             PlantingSpot planter =
                 hit.collider.GetComponentInParent<PlantingSpot>();
 
             if (planter != null)
             {
-                ShowPrompt("T - Test soil\nG - Plant seeds");
+                ShowPrompt(
+                    "T - Test soil\n" +
+                    "H - Disinfect soil\n" +
+                    "G - Plant seeds"
+                );
                 return;
             }
 

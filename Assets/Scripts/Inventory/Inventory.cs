@@ -4,20 +4,17 @@ using UnityEngine.InputSystem;
 using System.Collections.Generic;
 using UnityEngine.UI;
 
-
 public class Inventory : MonoBehaviour
 {
     public Camera worldCamera;
     public ItemSO seedItem;
     public ItemSO radiationMeter;
 
-
     public PlantingSpot selectedPlantingSpot;
     private PlantingSpot lockedPlantingSpot;
 
     public bool IsInventoryOpen =>
-    container != null && container.activeSelf;
-
+        container != null && container.activeSelf;
 
     public GameObject hotbarObj;
     public GameObject inventorySlotParent;
@@ -35,6 +32,10 @@ public class Inventory : MonoBehaviour
 
     private void Awake()
     {
+        inventorySlots.Clear();
+        hotBarSlots.Clear();
+        allSlots.Clear();
+
         if (inventorySlotParent != null)
         {
             inventorySlots.AddRange(
@@ -56,6 +57,9 @@ public class Inventory : MonoBehaviour
                 slot.inventory = this;
         }
 
+        // Restore backpack contents from the previous scene.
+        RestoreInventory();
+
         if (container != null)
             container.SetActive(false);
 
@@ -69,8 +73,57 @@ public class Inventory : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        // Save backpack contents before this scene is unloaded.
+        SaveInventory();
+    }
 
-   
+    private void SaveInventory()
+    {
+        InventorySaveData.savedSlots.Clear();
+
+        foreach (Slot slot in inventorySlots)
+        {
+            if (slot == null)
+                continue;
+
+            InventorySaveData.SavedSlot savedSlot =
+                new InventorySaveData.SavedSlot();
+
+            savedSlot.item = slot.HasItem() ? slot.GetItem() : null;
+            savedSlot.amount = slot.HasItem() ? slot.GetAmount() : 0;
+
+            InventorySaveData.savedSlots.Add(savedSlot);
+        }
+
+        Debug.Log("Inventory saved before scene change.");
+    }
+
+    private void RestoreInventory()
+    {
+        if (InventorySaveData.savedSlots.Count == 0)
+            return;
+
+        int slotsToRestore = Mathf.Min(
+            inventorySlots.Count,
+            InventorySaveData.savedSlots.Count
+        );
+
+        for (int i = 0; i < slotsToRestore; i++)
+        {
+            Slot slot = inventorySlots[i];
+            InventorySaveData.SavedSlot savedSlot =
+                InventorySaveData.savedSlots[i];
+
+            if (slot == null || savedSlot == null)
+                continue;
+
+            slot.SetItem(savedSlot.item, savedSlot.amount);
+        }
+
+        Debug.Log("Inventory restored from previous scene.");
+    }
 
     private void Update()
     {
@@ -81,7 +134,6 @@ public class Inventory : MonoBehaviour
 
             if (Keyboard.current.rKey.wasPressedThisFrame)
                 AddItem(seedItem, 3);
-
 
             if (Keyboard.current.fKey.wasPressedThisFrame)
                 AddItem(radiationMeter, 1);
@@ -117,7 +169,6 @@ public class Inventory : MonoBehaviour
 
         int remaining = amount;
 
-        
         foreach (Slot slot in allSlots)
         {
             if (slot == null || !slot.HasItem() ||
@@ -137,7 +188,6 @@ public class Inventory : MonoBehaviour
                 return;
         }
 
-       
         foreach (Slot slot in allSlots)
         {
             if (slot == null || slot.HasItem())
@@ -161,37 +211,38 @@ public class Inventory : MonoBehaviour
     }
 
     private void StartDrag()
-{
-    if (Mouse.current == null ||
-        !Mouse.current.leftButton.wasPressedThisFrame)
-        return;
-
-    if (dragIcon == null)
     {
-        Debug.LogWarning("Drag Icon is missing.");
-        return;
+        if (Mouse.current == null ||
+            !Mouse.current.leftButton.wasPressedThisFrame)
+            return;
+
+        if (dragIcon == null)
+        {
+            Debug.LogWarning("Drag Icon is missing.");
+            return;
+        }
+
+        Slot hovered = GetHoveredSlot();
+
+        if (hovered == null || !hovered.HasItem())
+            return;
+
+        draggedSlot = hovered;
+        isDragging = true;
+        droppedOnSlot = false;
+
+        lockedPlantingSpot = selectedPlantingSpot;
+
+        Debug.Log(lockedPlantingSpot != null
+            ? "Drag target locked: " + lockedPlantingSpot.name
+            : "WARNING: No planter selected when drag started.");
+
+        dragIcon.sprite = hovered.GetItem().icon;
+        dragIcon.color = new Color(1f, 1f, 1f, 0.7f);
+        dragIcon.enabled = true;
+        dragIcon.raycastTarget = false;
+        dragIcon.transform.SetAsLastSibling();
     }
-
-    Slot hovered = GetHoveredSlot();
-
-    if (hovered == null || !hovered.HasItem())
-        return;
-
-    draggedSlot = hovered;
-    isDragging = true;
-    droppedOnSlot = false;
-
-    
-    lockedPlantingSpot = selectedPlantingSpot;
-
-    Debug.Log(lockedPlantingSpot != null ? "Drag target locked: " + lockedPlantingSpot.name : "WARNING: No planter selected when drag started.");
-
-    dragIcon.sprite = hovered.GetItem().icon;
-    dragIcon.color = new Color(1f, 1f, 1f, 0.7f);
-    dragIcon.enabled = true;
-    dragIcon.raycastTarget = false;
-    dragIcon.transform.SetAsLastSibling();
-}
 
     private void EndDrag()
     {
@@ -219,7 +270,7 @@ public class Inventory : MonoBehaviour
     private void CancelDrag()
     {
         if (dragIcon != null)
-        dragIcon.enabled = false;
+            dragIcon.enabled = false;
 
         draggedSlot = null;
         lockedPlantingSpot = null;
@@ -247,7 +298,6 @@ public class Inventory : MonoBehaviour
         ItemSO sourceItem = from.GetItem();
         int sourceAmount = from.GetAmount();
 
-        
         if (to.HasItem() && to.GetItem() == sourceItem)
         {
             int space = sourceItem.maxStackSize - to.GetAmount();
@@ -262,7 +312,6 @@ public class Inventory : MonoBehaviour
             return;
         }
 
-        
         if (to.HasItem())
         {
             ItemSO targetItem = to.GetItem();
@@ -273,39 +322,43 @@ public class Inventory : MonoBehaviour
             return;
         }
 
-        
         to.SetItem(sourceItem, sourceAmount);
         from.ClearSlot();
     }
 
     public bool TryPlantAtPosition(Vector2 screenPosition)
     {
-    if (draggedSlot == null || !draggedSlot.HasItem())
+        if (draggedSlot == null || !draggedSlot.HasItem())
+            return false;
+
+        if (lockedPlantingSpot == null)
+        {
+            Debug.LogWarning(
+                "Planting failed: no planter was selected when dragging started.");
+            return false;
+        }
+
+        if (!lockedPlantingSpot.IsEmpty)
+        {
+            Debug.LogWarning(
+                "Planting failed: " + lockedPlantingSpot.name +
+                " is already occupied.");
+            return false;
+        }
+
+        ItemSO item = draggedSlot.GetItem();
+
+        if (lockedPlantingSpot.TryPlant(item))
+        {
+            draggedSlot.RemoveAmount(1);
+            Debug.Log("Successfully planted in: " +
+                      lockedPlantingSpot.name);
+            return true;
+        }
+
+        Debug.LogWarning(
+            "TryPlant failed for " + lockedPlantingSpot.name);
         return false;
-
-    if (lockedPlantingSpot == null)
-    {
-        Debug.LogWarning("Planting failed: no planter was selected when dragging started.");
-        return false;
-    }
-
-    if (!lockedPlantingSpot.IsEmpty)
-    {
-        Debug.LogWarning("Planting failed: " + lockedPlantingSpot.name + " is already occupied.");
-        return false;
-    }
-
-    ItemSO item = draggedSlot.GetItem();
-
-    if (lockedPlantingSpot.TryPlant(item))
-    {
-        draggedSlot.RemoveAmount(1);
-        Debug.Log("Successfully planted in: " + lockedPlantingSpot.name);
-        return true;
-    }
-
-    Debug.LogWarning("TryPlant failed for " + lockedPlantingSpot.name);
-    return false;
     }
 
     public void UpdateDragItemPosition()
@@ -317,17 +370,17 @@ public class Inventory : MonoBehaviour
         }
     }
 
-    
-   public void SelectPlantingSpot(PlantingSpot spot)
+    public void SelectPlantingSpot(PlantingSpot spot)
     {
-    selectedPlantingSpot = spot;
+        selectedPlantingSpot = spot;
 
-    if (spot != null)
-        Debug.Log("Inventory selected planter: " + spot.name);
+        if (spot != null)
+            Debug.Log("Inventory selected planter: " + spot.name);
     }
-    
-   public void ClearSelectedPlantingSpot(PlantingSpot spot)
-{
-    
-}
+
+    public void ClearSelectedPlantingSpot(PlantingSpot spot)
+    {
+        if (selectedPlantingSpot == spot)
+            selectedPlantingSpot = null;
+    }
 }

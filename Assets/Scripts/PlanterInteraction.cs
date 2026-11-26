@@ -17,6 +17,9 @@ public class PlanterInteraction : MonoBehaviour
     [Header("Story Dialogue")]
     public RadiationDiscoveryDialogue discoveryDialogue;
 
+    [Header("Disinfectant")]
+    public ItemSO disinfectantItem;
+
     private bool discoveryDialogueTriggered = false;
     private PlantingSpot currentSpot;
     private float messageTimer;
@@ -41,7 +44,7 @@ public class PlanterInteraction : MonoBehaviour
             messageTimer -= Time.deltaTime;
 
             if (messageTimer <= 0f)
-{
+            {
                 radiationPanel.SetActive(false);
 
                 if (waitingForDiscoveryDialogue)
@@ -52,7 +55,6 @@ public class PlanterInteraction : MonoBehaviour
             }
         }
 
-       
         Ray ray = playerCamera.ViewportPointToRay(
             new Vector3(0.5f, 0.5f, 0f)
         );
@@ -76,13 +78,14 @@ public class PlanterInteraction : MonoBehaviour
         if (Keyboard.current == null)
             return;
 
-        
         if (Keyboard.current.tKey.wasPressedThisFrame)
             TestCurrentSoil();
 
-        
         if (Keyboard.current.gKey.wasPressedThisFrame)
             PlantSeedInCurrentSpot();
+
+        if (Keyboard.current.hKey.wasPressedThisFrame)
+            DisinfectCurrentSoil();
     }
 
     private void TestCurrentSoil()
@@ -109,9 +112,50 @@ public class PlanterInteraction : MonoBehaviour
         }
         else
         {
-            ShowRadiationMessage("SAFE");
+            ShowRadiationMessage("NO RADIATION DETECTED");
         }
-            }
+    }
+
+    private void DisinfectCurrentSoil()
+    {
+        if (!currentSpot.IsEmpty)
+        {
+            ShowRadiationMessage("Remove the crop before treating this soil!");
+            return;
+        }
+
+        if (disinfectantItem == null ||
+            !HasItem(disinfectantItem))
+        {
+            ShowRadiationMessage("You need Disinfectant!");
+            return;
+        }
+
+        if (!currentSpot.isInfected)
+        {
+            ShowRadiationMessage("This soil is already safe!");
+            return;
+        }
+
+        Slot disinfectantSlot = FindItemSlot(disinfectantItem);
+
+        if (disinfectantSlot == null)
+            return;
+
+        bool treatmentSuccessful = Random.value < 0.6f;
+
+        currentSpot.isInfected = !treatmentSuccessful;
+        currentSpot.hasBeenScanned = false;
+
+        disinfectantSlot.RemoveAmount(1);
+
+        ShowRadiationMessage("Treatment complete! Test the soil again.");
+        
+        Debug.Log(
+            currentSpot.name + " treatment result: " +
+            (treatmentSuccessful ? "SAFE" : "STILL INFECTED")
+        );
+    }
 
     private void PlantSeedInCurrentSpot()
     {

@@ -30416,6 +30416,10 @@ PrefabInstance:
       value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 4254854683496961372, guid: 24eaf9e2252df7d4b90caa37e4d57e89, type: 3}
+      propertyPath: disinfectantItem
+      value: 
+      objectReference: {fileID: 11400000, guid: ab70c3b98ca4fdd40b1e507da65f1018, type: 2}
+    - target: {fileID: 4254854683496961372, guid: 24eaf9e2252df7d4b90caa37e4d57e89, type: 3}
       propertyPath: discoveryDialogue
       value: 
       objectReference: {fileID: 1933287384}
