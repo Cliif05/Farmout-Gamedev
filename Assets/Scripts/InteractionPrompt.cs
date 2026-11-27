@@ -35,20 +35,37 @@ public class InteractionPrompt : MonoBehaviour
 
             if (planter != null)
             {
-                ShowPrompt(
-                    "T - Test soil\n" +
-                    "H - Disinfect soil\n" +
-                    "G - Plant seeds"
-                );
+                if (planter.CanHarvest)
+                {
+                    ShowPrompt("E - Harvest crop");
+                }
+                else if (!planter.IsEmpty)
+                {
+                    ShowPrompt(
+                        "Crop growing: " +
+                        Mathf.CeilToInt(planter.GrowthTimeRemaining) +
+                        " seconds"
+                    );
+                }
+                else
+                {
+                    ShowPrompt(
+                        "T - Test soil\n" +
+                        "H - Disinfect soil\n" +
+                        "G - Plant seeds"
+                    );
+                }
+
                 return;
             }
 
-            Item pickup =
-                hit.collider.GetComponentInParent<Item>();
+            Item pickup = hit.collider.GetComponentInParent<Item>();
 
             if (pickup != null)
             {
-                ShowPrompt("E - Pick up");
+                string itemName = pickup.itemData != null ? pickup.itemData.ItemName : "Item";
+
+                ShowPrompt("E - Pick up " + itemName);
                 return;
             }
 

@@ -16,6 +16,7 @@ public class PlanterInteraction : MonoBehaviour
 
     [Header("Story Dialogue")]
     public RadiationDiscoveryDialogue discoveryDialogue;
+    public FirstPlantDialogue firstPlantDialogue;
 
     [Header("Disinfectant")]
     public ItemSO disinfectantItem;
@@ -50,7 +51,9 @@ public class PlanterInteraction : MonoBehaviour
                 if (waitingForDiscoveryDialogue)
                 {
                     waitingForDiscoveryDialogue = false;
-                    discoveryDialogue.StartDiscoveryDialogue();
+
+                    if (discoveryDialogue != null)
+                        discoveryDialogue.StartDiscoveryDialogue();
                 }
             }
         }
@@ -78,6 +81,13 @@ public class PlanterInteraction : MonoBehaviour
         if (Keyboard.current == null)
             return;
 
+        if (Keyboard.current.eKey.wasPressedThisFrame &&
+            currentSpot.CanHarvest)
+        {
+            currentSpot.TryHarvest(inventory);
+            return;
+        }
+
         if (Keyboard.current.tKey.wasPressedThisFrame)
             TestCurrentSoil();
 
@@ -88,39 +98,49 @@ public class PlanterInteraction : MonoBehaviour
             DisinfectCurrentSoil();
     }
 
+
     private void TestCurrentSoil()
     {
-        if (inventory.radiationMeter == null ||
-            !HasItem(inventory.radiationMeter))
-        {
-            ShowRadiationMessage("You need a Radiation Meter!");
-            return;
-        }
+    
+    if (currentSpot.hasBeenScanned)
+    {
+        return;
+    }
 
-        bool infected = currentSpot.ScanSoil();
+    if (inventory.radiationMeter == null ||
+        !HasItem(inventory.radiationMeter))
+    {
+        ShowRadiationMessage("You need a Radiation Meter!");
+        return;
+    }
 
-        if (infected)
-        {
-            ShowRadiationMessage("WARNING: RADIATION DETECTED");
+    bool infected = currentSpot.ScanSoil();
 
-            if (!discoveryDialogueTriggered &&
-                discoveryDialogue != null)
-            {
-                discoveryDialogueTriggered = true;
-                waitingForDiscoveryDialogue = true;
-            }
-        }
-        else
+    if (infected)
+    {
+        ShowRadiationMessage("WARNING: RADIATION DETECTED");
+
+        if (!discoveryDialogueTriggered &&
+            discoveryDialogue != null)
         {
-            ShowRadiationMessage("NO RADIATION DETECTED");
+            discoveryDialogueTriggered = true;
+            waitingForDiscoveryDialogue = true;
         }
     }
+    else
+    {
+        ShowRadiationMessage("NO RADIATION DETECTED");
+    }
+}
+
 
     private void DisinfectCurrentSoil()
     {
         if (!currentSpot.IsEmpty)
         {
-            ShowRadiationMessage("Remove the crop before treating this soil!");
+            ShowRadiationMessage(
+                "Remove the crop before treating this soil!"
+            );
             return;
         }
 
@@ -149,8 +169,10 @@ public class PlanterInteraction : MonoBehaviour
 
         disinfectantSlot.RemoveAmount(1);
 
-        ShowRadiationMessage("Treatment complete! Test the soil again.");
-        
+        ShowRadiationMessage(
+            "Treatment complete! Test the soil again."
+        );
+
         Debug.Log(
             currentSpot.name + " treatment result: " +
             (treatmentSuccessful ? "SAFE" : "STILL INFECTED")
@@ -178,7 +200,12 @@ public class PlanterInteraction : MonoBehaviour
         if (currentSpot.TryPlant(seed))
         {
             seedSlot.RemoveAmount(1);
+
             Debug.Log("PLANTED IN: " + currentSpot.name);
+
+          
+            if (firstPlantDialogue != null)
+                firstPlantDialogue.StartDialogue();
         }
     }
 

@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using TMPro;
+using UnityEngine.InputSystem;
 
 public class IntroDialogue : MonoBehaviour
 {
@@ -9,6 +10,7 @@ public class IntroDialogue : MonoBehaviour
 
     private string[] thoughts =
     {
+        "PRESS SPACE TO ADVANCE DIALOGUE!",
         "Wha... What happened?",
         "My ears... they wont stop ringing",
         "Why am i on the floor?",
@@ -20,13 +22,29 @@ public class IntroDialogue : MonoBehaviour
         "This cant be related to that infection that broke out can it?",
         "I cant get distracted.",
         "All this smoke cant be good for my crops",
-        "I need find some of my tools and make sure everything is ok"
+        "I need find some of my tools and make sure everything is ok.",
+        "HOLD SHIFT TO RUN!"
     };
 
     private int currentLine = 0;
 
+    private static bool hasPlayedThisSession = false;
+    [RuntimeInitializeOnLoadMethod(
+    RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetIntro()
+{
+    hasPlayedThisSession = false;
+}
+
     void Start()
     {
+        if (hasPlayedThisSession)
+        {
+            dialoguePanel.SetActive(false);
+            return;
+        }
+
+        hasPlayedThisSession = true;
         currentLine = 0;
 
         dialoguePanel.SetActive(true);
@@ -38,7 +56,8 @@ public class IntroDialogue : MonoBehaviour
         if (dialoguePanel == null || !dialoguePanel.activeSelf)
             return;
 
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (Keyboard.current != null &&
+            Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             currentLine++;
 

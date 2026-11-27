@@ -1,4 +1,5 @@
 
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections.Generic;
@@ -29,6 +30,8 @@ public class Inventory : MonoBehaviour
     [HideInInspector] public bool droppedOnSlot;
 
     private bool isDragging;
+    private bool inventoryInitialized;
+    private Item nearbyItem;
 
     private void Awake()
     {
@@ -57,8 +60,8 @@ public class Inventory : MonoBehaviour
                 slot.inventory = this;
         }
 
-        // Restore backpack contents from the previous scene.
-        RestoreInventory();
+       
+       
 
         if (container != null)
             container.SetActive(false);
@@ -73,32 +76,68 @@ public class Inventory : MonoBehaviour
         }
     }
 
+    private void OnDisable()
+    {
+        // Save when this player is disabled or its scene is unloaded.
+        if (inventoryInitialized)
+            SaveInventory();
+    }
+
     private void OnDestroy()
     {
-        // Save backpack contents before this scene is unloaded.
-        SaveInventory();
+        // Final safety save before this scene is unloaded.
+        if (inventoryInitialized)
+            SaveInventory();
     }
 
-    private void SaveInventory()
+    
+private void SaveInventory()
+{
+    // Count valid slots before changing the saved data.
+    int validSlots = 0;
+
+    foreach (Slot slot in inventorySlots)
     {
-        InventorySaveData.savedSlots.Clear();
-
-        foreach (Slot slot in inventorySlots)
-        {
-            if (slot == null)
-                continue;
-
-            InventorySaveData.SavedSlot savedSlot =
-                new InventorySaveData.SavedSlot();
-
-            savedSlot.item = slot.HasItem() ? slot.GetItem() : null;
-            savedSlot.amount = slot.HasItem() ? slot.GetAmount() : 0;
-
-            InventorySaveData.savedSlots.Add(savedSlot);
-        }
-
-        Debug.Log("Inventory saved before scene change.");
+        if (slot != null)
+            validSlots++;
     }
+
+   
+    if (validSlots == 0)
+    {
+        Debug.LogWarning(
+            "Inventory save skipped: no valid backpack slots."
+        );
+        return;
+    }
+
+    InventorySaveData.savedSlots.Clear();
+
+    foreach (Slot slot in inventorySlots)
+    {
+        if (slot == null)
+            continue;
+
+        InventorySaveData.SavedSlot savedSlot =
+            new InventorySaveData.SavedSlot();
+
+        savedSlot.item = slot.HasItem()
+            ? slot.GetItem()
+            : null;
+
+        savedSlot.amount = slot.HasItem()
+            ? slot.GetAmount()
+            : 0;
+
+        InventorySaveData.savedSlots.Add(savedSlot);
+    }
+
+    Debug.Log(
+        "INVENTORY SAVED SUCCESSFULLY: " +
+        InventorySaveData.savedSlots.Count + " slots."
+    );
+}
+
 
     private void RestoreInventory()
     {
@@ -125,6 +164,12 @@ public class Inventory : MonoBehaviour
         Debug.Log("Inventory restored from previous scene.");
     }
 
+    private void Start()
+    {
+        RestoreInventory();
+        inventoryInitialized = true;
+    }
+
     private void Update()
     {
         if (Keyboard.current != null)
@@ -139,12 +184,68 @@ public class Inventory : MonoBehaviour
                 AddItem(radiationMeter, 1);
         }
 
+        if (Keyboard.current != null &&
+            Keyboard.current.eKey.wasPressedThisFrame &&
+            nearbyItem != null)
+        {
+            PickUpNearbyItem();
+        }
+
         if (container == null || !container.activeSelf)
             return;
 
         StartDrag();
         EndDrag();
         UpdateDragItemPosition();
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        Item item = other.GetComponent<Item>();
+
+        if (item != null)
+            nearbyItem = item;
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        Item item = other.GetComponent<Item>();
+
+        if (item != null && item == nearbyItem)
+            nearbyItem = null;
+    }
+
+    private void PickUpNearbyItem()
+    {
+        if (nearbyItem == null)
+            return;
+
+        if (nearbyItem.itemData == null)
+        {
+            Debug.LogError("Pickup has no ItemSO assigned: " +
+                           nearbyItem.gameObject.name);
+            return;
+        }
+
+        Item collectedItem = nearbyItem;
+        ItemSO collectedItemData = collectedItem.itemData;
+        int collectedAmount = collectedItem.amount;
+
+        AddItem(collectedItemData, collectedAmount);
+
+        // The radiation meter is unique and stays collected between scenes.
+        if (collectedItemData.ItemName == "Radiation Meter")
+        {
+            PlayerPrefs.SetInt("RadiationMeterCollected", 1);
+            PlayerPrefs.Save();
+        }
+
+        Debug.Log("Picked Up: " + collectedItemData.ItemName +
+                  " x" + collectedAmount);
+
+        nearbyItem = null;
+        Destroy(collectedItem.gameObject);
+        SaveInventory();
     }
 
     private void ToggleInventory()
@@ -185,7 +286,10 @@ public class Inventory : MonoBehaviour
             }
 
             if (remaining <= 0)
+            {
+                SaveInventory();
                 return;
+            }
         }
 
         foreach (Slot slot in allSlots)
@@ -200,7 +304,10 @@ public class Inventory : MonoBehaviour
             remaining -= moved;
 
             if (remaining <= 0)
+            {
+                SaveInventory();
                 return;
+            }
         }
 
         if (remaining > 0)
@@ -208,6 +315,8 @@ public class Inventory : MonoBehaviour
             Debug.Log("Inventory full. Could not add " +
                       remaining + " of " + itemToAdd.ItemName);
         }
+
+        SaveInventory();
     }
 
     private void StartDrag()
@@ -309,6 +418,7 @@ public class Inventory : MonoBehaviour
                 from.RemoveAmount(moved);
             }
 
+            SaveInventory();
             return;
         }
 
@@ -319,11 +429,13 @@ public class Inventory : MonoBehaviour
 
             to.SetItem(sourceItem, sourceAmount);
             from.SetItem(targetItem, targetAmount);
+            SaveInventory();
             return;
         }
 
         to.SetItem(sourceItem, sourceAmount);
         from.ClearSlot();
+        SaveInventory();
     }
 
     public bool TryPlantAtPosition(Vector2 screenPosition)
@@ -351,6 +463,7 @@ public class Inventory : MonoBehaviour
         if (lockedPlantingSpot.TryPlant(item))
         {
             draggedSlot.RemoveAmount(1);
+            SaveInventory();
             Debug.Log("Successfully planted in: " +
                       lockedPlantingSpot.name);
             return true;
