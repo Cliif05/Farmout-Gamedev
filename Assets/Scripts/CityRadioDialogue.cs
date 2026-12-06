@@ -13,6 +13,12 @@ public class CityRadioDialogue : MonoBehaviour
     public GameObject reactionPanel;
     public TMP_Text reactionText;
 
+    [Header("Radio Audio")]
+    public AudioSource radioStaticSource;
+
+    [Header("Player Reaction Voiceover")]
+    public AudioSource reactionVoiceAudio;
+
     private string[] recording =
     {
         "This is an emergency command transmission.",
@@ -61,6 +67,12 @@ public class CityRadioDialogue : MonoBehaviour
         currentLine = 0;
         dialogueActive = true;
 
+        
+        if (radioStaticSource != null)
+        {
+            radioStaticSource.Play();
+        }
+
         dialoguePanel.SetActive(true);
         dialogueText.text = recording[currentLine];
     }
@@ -84,6 +96,9 @@ public class CityRadioDialogue : MonoBehaviour
                 dialoguePanel.SetActive(false);
                 dialogueActive = false;
 
+                if (radioStaticSource != null)
+                    radioStaticSource.Stop();
+
                 StartPlayerReaction();
             }
 
@@ -103,26 +118,35 @@ public class CityRadioDialogue : MonoBehaviour
             {
                 reactionPanel.SetActive(false);
                 reactionActive = false;
+
+                if (reactionVoiceAudio != null)
+                    reactionVoiceAudio.Stop();
             }
         }
     }
 
     private void StartPlayerReaction()
-{
-    Debug.Log("CITY RADIO FINISHED - STARTING PLAYER REACTION");
-
-    if (reactionPanel == null || reactionText == null)
     {
-        Debug.LogError("PLAYER REACTION PANEL OR TEXT IS NOT ASSIGNED!");
-        return;
+        Debug.Log("CITY RADIO FINISHED - STARTING PLAYER REACTION");
+
+        if (reactionPanel == null || reactionText == null)
+        {
+            Debug.LogError("PLAYER REACTION PANEL OR TEXT IS NOT ASSIGNED!");
+            return;
+        }
+
+        currentLine = 0;
+        reactionActive = true;
+
+        reactionPanel.SetActive(true);
+        reactionText.text = playerReaction[currentLine];
+
+        // Play the player's voiceover when the reaction begins.
+        if (reactionVoiceAudio != null)
+        {
+            reactionVoiceAudio.Play();
+        }
+
+        Debug.Log("PLAYER REACTION PANEL ACTIVATED!");
     }
-
-    currentLine = 0;
-    reactionActive = true;
-
-    reactionPanel.SetActive(true);
-    reactionText.text = playerReaction[currentLine];
-
-    Debug.Log("PLAYER REACTION PANEL ACTIVATED!");
-}
 }

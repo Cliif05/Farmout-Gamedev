@@ -8,6 +8,9 @@ public class CityArrivalDialogue : MonoBehaviour
     public GameObject dialoguePanel;
     public TMP_Text dialogueText;
 
+    [Header("Dialogue Voice Audio")]
+    public AudioSource cityArrivalVoiceAudio;
+
     private string[] thoughts =
     {
         "What the hell...? Where is everyone?",
@@ -54,6 +57,9 @@ public class CityArrivalDialogue : MonoBehaviour
 
         dialoguePanel.SetActive(true);
         dialogueText.text = thoughts[currentLine];
+
+        if (cityArrivalVoiceAudio != null)
+            cityArrivalVoiceAudio.Play();
     }
 
     private void Update()
@@ -73,6 +79,9 @@ public class CityArrivalDialogue : MonoBehaviour
             {
                 dialoguePanel.SetActive(false);
                 dialogueActive = false;
+
+                if (cityArrivalVoiceAudio != null)
+                    cityArrivalVoiceAudio.Stop();
             }
         }
     }

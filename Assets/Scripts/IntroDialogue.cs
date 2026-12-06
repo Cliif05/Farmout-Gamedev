@@ -8,6 +8,9 @@ public class IntroDialogue : MonoBehaviour
     public GameObject dialoguePanel;
     public TMP_Text dialogueText;
 
+    [Header("Opening Voice Audio")]
+    public AudioSource openingVoiceAudio;
+
     private string[] thoughts =
     {
         "PRESS SPACE TO ADVANCE DIALOGUE!",
@@ -23,18 +26,20 @@ public class IntroDialogue : MonoBehaviour
         "I cant get distracted.",
         "All this smoke cant be good for my crops",
         "I need find some of my tools and make sure everything is ok.",
-        "HOLD SHIFT TO RUN!"
+        "HOLD SHIFT TO RUN!",
+        "PRESS TAB TO VIEW INVENTORY"
     };
 
     private int currentLine = 0;
 
     private static bool hasPlayedThisSession = false;
+
     [RuntimeInitializeOnLoadMethod(
-    RuntimeInitializeLoadType.SubsystemRegistration)]
+        RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetIntro()
-{
-    hasPlayedThisSession = false;
-}
+    {
+        hasPlayedThisSession = false;
+    }
 
     void Start()
     {
@@ -49,6 +54,12 @@ public class IntroDialogue : MonoBehaviour
 
         dialoguePanel.SetActive(true);
         dialogueText.text = thoughts[currentLine];
+
+       
+        if (openingVoiceAudio != null)
+        {
+            openingVoiceAudio.Play();
+        }
     }
 
     void Update()

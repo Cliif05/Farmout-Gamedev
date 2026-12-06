@@ -7,6 +7,9 @@ public class RadiationDiscoveryDialogue : MonoBehaviour
     public GameObject dialoguePanel;
     public TMP_Text dialogueText;
 
+    [Header("Dialogue Voice Audio")]
+    public AudioSource discoveryVoiceAudio;
+
     private string[] thoughts =
     {
         "Radiation...? That can't be right...",
@@ -27,6 +30,12 @@ public class RadiationDiscoveryDialogue : MonoBehaviour
 
         currentLine = 0;
         dialogueActive = true;
+
+       
+        if (discoveryVoiceAudio != null)
+        {
+            discoveryVoiceAudio.Play();
+        }
 
         dialoguePanel.SetActive(true);
         dialogueText.text = thoughts[currentLine];
@@ -49,6 +58,12 @@ public class RadiationDiscoveryDialogue : MonoBehaviour
             {
                 dialoguePanel.SetActive(false);
                 dialogueActive = false;
+
+                
+                if (discoveryVoiceAudio != null)
+                {
+                    discoveryVoiceAudio.Stop();
+                }
             }
         }
     }

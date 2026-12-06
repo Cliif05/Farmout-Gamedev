@@ -8,6 +8,9 @@ public class FirstPlantDialogue : MonoBehaviour
     public GameObject dialoguePanel;
     public TMP_Text dialogueText;
 
+    [Header("Dialogue Voice Audio")]
+    public AudioSource firstPlantVoiceAudio;
+
     private string[] thoughts =
     {
         "Okay... now that I know I can grow crops...",
@@ -50,6 +53,9 @@ public class FirstPlantDialogue : MonoBehaviour
 
         dialoguePanel.SetActive(true);
         dialogueText.text = thoughts[currentLine];
+
+        if (firstPlantVoiceAudio != null)
+            firstPlantVoiceAudio.Play();
     }
 
     private void Update()
@@ -69,6 +75,9 @@ public class FirstPlantDialogue : MonoBehaviour
             {
                 dialoguePanel.SetActive(false);
                 dialogueActive = false;
+
+                if (firstPlantVoiceAudio != null)
+                    firstPlantVoiceAudio.Stop();
             }
         }
     }

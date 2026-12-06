@@ -8,6 +8,9 @@ public class RadioDialogue : MonoBehaviour
     public GameObject dialoguePanel;
     public TMP_Text dialogueText;
 
+    [Header("Radio Audio")]
+    public AudioSource radioStaticSource;
+
     private string[] recording =
     {
         "Attention to anyone hearing this!",
@@ -31,6 +34,12 @@ public class RadioDialogue : MonoBehaviour
 
         currentLine = 0;
         dialogueActive = true;
+
+      
+        if (radioStaticSource != null)
+        {
+            radioStaticSource.Play();
+        }
 
         dialoguePanel.SetActive(true);
         dialogueText.text = recording[currentLine];
